@@ -33,7 +33,8 @@ architecture rtl of day1_tb is
     signal input_data_vld : std_logic;
     signal day1_done : std_logic;
 
-    signal day1_answer : signed(15 downto 0);
+    signal part1_answer : signed(15 downto 0);
+    signal part2_answer : signed(15 downto 0);
 
     procedure load_rom (
         rom : out input_rom_t;
@@ -85,7 +86,8 @@ begin
         input_rom_size => input_rom_size,
 
         done => day1_done,
-        answer => day1_answer
+        part1_answer => part1_answer,
+        part2_answer => part2_answer
     );
 
     -- Problem ROM

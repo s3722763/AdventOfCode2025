@@ -17,19 +17,26 @@ entity day1 is
         input_rom_size : in natural;
 
         done : out std_logic;
-        answer : out signed(15 downto 0)
+        part1_answer : out signed(15 downto 0);
+        part2_answer : out signed(15 downto 0)
     );
 end entity day1;
 
 architecture rtl of day1 is
     signal current_val : signed(15 downto 0);
     signal updated_val : signed(15 downto 0);
+    signal value_cycled : signed(15 downto 0);
+
+    signal full_cycles : signed(15 downto 0);
 
     signal pre_done : std_logic;
 begin
+    full_cycles <= input_data.amount/100;
 
     updated_val <= (current_val - input_data.amount) mod 100 when input_data.lr = Left else
                    (current_val + input_data.amount) mod 100;
+    value_cycled <= to_signed(1, value_cycled'length) when (updated_val > current_val and input_data.lr = Left) or
+                   (updated_val < current_val and input_data.lr = Right) and current_val /= 0 else to_signed(0, value_cycled'length);
 
     process(clk) is
     begin
@@ -37,12 +44,16 @@ begin
             if rst = '1' then
                 current_val <= to_signed(50, current_val'length);
                 done <= '0';
-                answer <= (others => '0');
+                part1_answer <= (others => '0');
+                part2_answer <= (others => '0');
             elsif input_data_vld = '1' then
                 current_val <= updated_val;
 
                 if (updated_val = 0) then
-                    answer <= answer + 1;
+                    part1_answer <= part1_answer + 1;
+                    part2_answer <= part2_answer + full_cycles + 1;
+                else
+                    part2_answer <= part2_answer + full_cycles + value_cycled;
                 end if;
             end if;
 
